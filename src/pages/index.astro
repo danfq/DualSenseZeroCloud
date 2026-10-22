@@ -1,5 +1,63 @@
 ---
+import { Button } from "@/components/ui/button"
 import MainLayout from "@/layouts/main.astro"
+import { ArrowRight, Bluetooth, Gamepad2, LockKeyhole } from "lucide-react"
+
+// quick entry points into the toolkit
+const links: { text: string; href: string }[] = [
+  { text: "Input tests", href: "/tools/tests" },
+  { text: "Diagnostics", href: "/tools/diagnostics" },
+  { text: "Calibration", href: "/tools/calibration" },
+]
 ---
 
-<MainLayout />
+<MainLayout
+  title="Test your DualSense"
+  description="Test, diagnose, and explore your DualSense controller in the browser. No installs, no accounts, and no data leaves your device.">
+  <section class="flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
+    <div class="mx-auto flex max-w-2xl flex-col items-center text-center">
+      {/* status badge */}
+      <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5 text-xs font-medium text-muted-foreground">
+        Free, private, and browser-based
+      </div>
+
+      {/* headline */}
+      <h1 class="text-balance text-5xl leading-[0.98] font-semibold tracking-[-0.045em] sm:text-6xl">Test your DualSense.</h1>
+
+      {/* subtext */}
+      <p class="mt-5 max-w-xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg">
+        Connect your controller and watch every button, stick, trigger, and sensor respond in real time. Nothing leaves your device.
+      </p>
+
+      {/* primary action */}
+      <Button
+        className="group mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-background transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        href="/tools/diagnostics">
+        <Gamepad2 className="size-4" />
+        Connect your controller
+        <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+      </Button>
+
+      {/* quick links into the tools */}
+      <div class="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+        {links.map(({ text, href }) => (
+          <Button className="underline-offset-4 transition hover:text-foreground hover:underline" variant="link" href={href} client:load>
+            {text}
+          </Button>
+        ))}
+      </div>
+
+      {/* small trust row */}
+      <div class="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+        <span class="inline-flex items-center gap-1.5">
+          <Bluetooth className="size-3.5" />
+          USB or Bluetooth
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <LockKeyhole className="size-3.5" />
+          Data stays local
+        </span>
+      </div>
+    </div>
+  </section>
+</MainLayout>
