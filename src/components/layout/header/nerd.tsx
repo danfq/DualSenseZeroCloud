@@ -1,6 +1,7 @@
 import { NavigationMenuLink } from "@/components/ui/navigation-menu"
 import { Switch } from "@/components/ui/switch"
 import styles from "./nerd.module.css"
+import { cn } from "@/lib/utils"
 import { Glasses } from "lucide-react"
 import { useEffect, useState } from "react"
 
@@ -20,7 +21,7 @@ export const NerdModeToggle = () => {
 
   // switch
   return (
-    <NavigationMenuLink className={enabled ? styles.animatedRing : ""} onClick={() => handleSwitch(!enabled)}>
+    <NavigationMenuLink className={cn(enabled ? styles.animatedRing : "", "gap-3")} onClick={() => handleSwitch(!enabled)}>
       <Glasses />
       Nerd Mode
       <Switch checked={enabled} onCheckedChange={(state) => handleSwitch(state)} />
