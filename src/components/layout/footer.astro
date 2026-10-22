@@ -1,0 +1,53 @@
+---
+import { Button } from "@/components/ui/button"
+import { Heart } from "lucide-react"
+
+// copyright date & year
+const date = new Date()
+const year = date.getFullYear()
+
+// footer links
+const quickLinks: { text: string; href: string }[] = [
+  {
+    text: "Terms & Conditions",
+    href: "/legal/terms",
+  },
+  {
+    text: "Privacy Policy",
+    href: "/legal/privacy",
+  },
+]
+---
+
+<footer class="flex w-full shrink-0 flex-col items-center justify-between gap-1 border-t border-border/50 px-3 py-2 sm:flex-row sm:border-0 sm:px-2 sm:py-1">
+  {/* copyright */}
+  <div class="flex flex-wrap items-center justify-center gap-x-2 text-xs">
+    {/* copyright year */}
+    <p class="items-center justify-center">
+      &copy; {year}
+      <span class="text-accent"> DualSenseZeroCloud</span>
+    </p>
+
+    {/* version */}
+    <p class="items-center justify-center px-0">v{__APP_VERSION__}</p>
+
+    {" | "}
+
+    {/* author */}
+    <div class="flex flex-row items-center gap-0.5">
+      Feito com <Heart className="text-accent" fill="var(--accent)" size={14} /> por
+      <Button client:idle variant="link" size="xs" className="px-0" href="https://danfq.dev" hrefTarget="_blank">
+        DanFQ
+      </Button>
+    </div>
+  </div>
+
+  {/* quick links */}
+  <div class="flex flex-wrap items-center justify-center gap-1">
+    {quickLinks.map((link) => (
+      <Button client:load key={link.href} href={link.href} variant="link" className="text-xs">
+        {link.text}
+      </Button>
+    ))}
+  </div>
+</footer>
