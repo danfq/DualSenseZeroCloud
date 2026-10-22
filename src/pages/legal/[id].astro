@@ -1,0 +1,39 @@
+---
+import type { MarkdownInstance } from "astro"
+import MainLayout from "@/layouts/main.astro"
+
+export function getStaticPaths() {
+  const documents = import.meta.glob<MarkdownInstance<Record<string, unknown>>>("@/docs/legal/*.md", { eager: true })
+
+  return Object.entries(documents).map(([path, document]) => {
+    const id = path.split("/").at(-1)!.replace(/\.md$/, "")
+    const fallbackTitle = id
+      .split("-")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ")
+
+    return {
+      params: { id },
+      props: {
+        document,
+        title: typeof document.frontmatter.title === "string" ? document.frontmatter.title : fallbackTitle,
+      },
+    }
+  })
+}
+
+const { document, title } = Astro.props
+const { Content } = document
+---
+
+<MainLayout title={title}>
+  <div class="flex flex-col items-center p-4">
+    {/* title */}
+    <h1 class="text-xl font-semibold">{title}</h1>
+
+    {/* content */}
+    <article class="p-10 font-normal">
+      <Content />
+    </article>
+  </div>
+</MainLayout>

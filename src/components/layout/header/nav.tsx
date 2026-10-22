@@ -12,7 +12,7 @@ import { NerdModeToggle } from "@/components/layout/header/nerd"
 export const HeaderNav = () => {
   return (
     <NavigationMenu>
-      <NavigationMenuList className="gap-2">
+      <NavigationMenuList className="gap-1">
         {/* tools */}
         <NavigationMenuItem>
           <NavigationMenuTrigger className="gap-2">
@@ -50,7 +50,7 @@ export const HeaderNav = () => {
               <Handshake />
               Terms & Conditions
             </NavigationMenuLink>
-            <NavigationMenuLink href="/tools/privacy">
+            <NavigationMenuLink href="/legal/privacy">
               <UserShield />
               Privacy Policy
             </NavigationMenuLink>
