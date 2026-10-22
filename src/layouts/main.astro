@@ -4,4 +4,56 @@ import { cn } from "@/lib/utils";
 import { THEME_HEAD_INLINE_SCRIPT } from "@/lib/hooks/theme";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toast";
+
+export interface Props {
+    title?: string;
+    description?: string;
+    socialImage?: string;
+    className?: string;
+    class?: string;
+}
+
+const { title, description, socialImage, className, class: bodyClassFromAttr } = Astro.props;
 ---
+
+<html lang="en-US" class="scroll-smooth">
+    <head>
+        {/* meta */}
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+        {/* meta - socials */}
+        {description ? <meta name="description" content={description} /> : null}
+        {title ? <meta property="og:title" content={title} /> : null}
+        {description ? <meta property="og:description" content={description} /> : null}
+        {socialImage ? <meta property="og:image" content={socialImage} /> : null}
+        {socialImage ? <meta name="twitter:card" content="summary_large_image" /> : null}
+        {title ? <meta name="twitter:title" content={title} /> : null}
+        {description ? <meta name="twitter:description" content={description} /> : null}
+        {socialImage ? <meta name="twitter:image" content={socialImage} /> : null}
+
+        {/* theme & icons */}
+        <script is:inline set:html={THEME_HEAD_INLINE_SCRIPT} />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" href="/favicon.ico" />
+
+        {/* fonts */}
+        <link rel="preload" href="/static/fonts/Figtree_Variable.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/static/fonts/Inter_Variable.woff2" as="font" type="font/woff2" crossorigin />
+
+        {/* page data */}
+        <title>{title}</title>
+    </head>
+    <body class={cn("flex min-h-dvh flex-col overflow-hidden", className, bodyClassFromAttr)}>
+        <TooltipProvider>
+            <script>
+                import { initThemeDocument } from "@/lib/hooks/theme";
+                initThemeDocument();
+            </script>
+            <main class="flex min-h-0 min-w-0 flex-1 flex-col">
+                <slot />
+            </main>
+            <Toaster client:load />
+        </TooltipProvider>
+    </body>
+</html>
