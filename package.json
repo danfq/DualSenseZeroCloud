@@ -1,14 +1,14 @@
 {
-  "name": "",
+  "name": "dualsensezerocloud",
   "type": "module",
   "version": "0.0.1",
   "engines": {
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "portless dualsensezerocloud astro dev",
     "build": "astro build",
-    "preview": "astro preview",
+    "preview": "portless dualsensezerocloud astro preview",
     "astro": "astro"
   },
   "dependencies": {
