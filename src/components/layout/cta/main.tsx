@@ -14,53 +14,51 @@ export const MainCta = () => {
       <div className="flex flex-col items-center gap-6">
         <NavigationButton leadingIcon={!gamepads.length ? Hourglass : Gamepad2} disabled={!gamepads.length}>
           {!gamepads.length && "Connect your controller..."}
-          {gamepads.length > 0 && `${gamepads.length} connected`}
+          {gamepads.length > 0 && "Go to Lab"}
         </NavigationButton>
 
-        <div className={gamepads.length ? "invisible" : ""}>
+        <div>
           <p className="text-xs text-muted-foreground">
-            Your controller will only be detected <span className="font-semibold">after</span> an initial interaction
+            {!gamepads.length && (
+              <>
+                Your controller will only be detected <span className="font-semibold">after</span> an initial interaction
+              </>
+            )}
+
+            {gamepads.length > 0 && (
+              <>
+                Detected {gamepads.length} {gamepads.length === 1 ? "controller" : "controllers"}
+              </>
+            )}
           </p>
-
-          {/* interaction info */}
-          <Dialog>
-            <DialogTrigger>
-              <Button variant="link" className="text-xs">
-                Why?
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogTitle className="flex flex-row items-center gap-1">
-                <Gamepad2 size={20} />
-                Controller Detection
-              </DialogTitle>
-              <p>
-                For your controller to be detected, you need to interact with it at least once. Tap a button, flick a thumbstick, anything
-                at all.
-              </p>
-              <p>
-                Browsers <span className="font-semibold">intentionally</span> hide game controllers from websites until you interact with
-                them. This prevents sites from silently detecting connected controllers in the background and fingerprinting users based on
-                that information.
-              </p>
-              <p>If you have multiple controllers connected, interact with each one you want DSZCloud to detect.</p>
-
-              <DialogFooter>
-                <Button
-                  variant="secondary"
-                  trailingIcon={ExternalLink}
-                  href="https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API"
-                  hrefTarget="_blank">
-                  Learn more about Controller detection
-                </Button>
-                <DialogClose>
-                  <Button>Understood</Button>
-                </DialogClose>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
         </div>
       </div>
+
+      {/* interaction info */}
+      <Dialog>
+        <DialogTrigger className={gamepads.length > 0 ? "invisible" : ""} render={<Button variant="link" className="text-xs" />}>
+          Why?
+        </DialogTrigger>
+        <DialogContent>
+          <DialogTitle className="flex flex-row items-center gap-1">
+            <Gamepad2 size={20} />
+            Controller Detection
+          </DialogTitle>
+          <p>For your controller to be detected, you need to interact with it at least once. Tap a button, flick a thumbstick, anything at all.</p>
+          <p>
+            Browsers <span className="font-semibold">intentionally</span> hide game controllers from websites until you interact with them. This prevents sites
+            from silently detecting connected controllers in the background and fingerprinting users based on that information.
+          </p>
+          <p>If you have multiple controllers connected, interact with each one you want DSZCloud to detect.</p>
+
+          <DialogFooter>
+            <Button variant="secondary" trailingIcon={ExternalLink} href="https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API" hrefTarget="_blank">
+              Learn more about Controller detection
+            </Button>
+            <DialogClose render={<Button />}>Understood</DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   )
 }
