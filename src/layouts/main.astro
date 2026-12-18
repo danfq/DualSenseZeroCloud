@@ -33,6 +33,11 @@ const { title, description, socialImage } = Astro.props
 
     {/* theme & icons */}
     <ThemeScript />
+
+    {/* capabilities, resolved before first paint so client-only state never flashes */}
+    <script is:inline>
+      document.documentElement.dataset.webhid = "hid" in navigator ? "supported" : "unsupported"
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
 
