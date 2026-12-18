@@ -1,6 +1,6 @@
 ---
 import "@/styles/global.css"
-import { THEME_HEAD_INLINE_SCRIPT } from "@/lib/hooks/theme"
+import { ThemeScript } from "@danfq/theme-toggle"
 import Header from "@/components/layout/header.astro"
 import Footer from "@/components/layout/footer.astro"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -32,7 +32,7 @@ const { title, description, socialImage } = Astro.props
     {socialImage ? <meta name="twitter:image" content={socialImage} /> : null}
 
     {/* theme & icons */}
-    <script is:inline set:html={THEME_HEAD_INLINE_SCRIPT} />
+    <ThemeScript />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
 
@@ -45,10 +45,6 @@ const { title, description, socialImage } = Astro.props
   </head>
   <body class="flex min-h-dvh flex-col overflow-hidden select-none">
     <TooltipProvider>
-      <script>
-        import { initThemeDocument } from "@/lib/hooks/theme"
-        initThemeDocument()
-      </script>
       <Header title={title} />
       <main class="flex min-h-0 min-w-0 flex-1 flex-col">
         <slot />
