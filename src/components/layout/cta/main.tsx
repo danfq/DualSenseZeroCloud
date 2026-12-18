@@ -12,7 +12,7 @@ export const MainCta = () => {
   return (
     <>
       <div className="flex flex-col items-center gap-6">
-        <NavigationButton leadingIcon={!gamepads.length ? Hourglass : Gamepad2} disabled={!gamepads.length}>
+        <NavigationButton href="/lab" leadingIcon={!gamepads.length ? Hourglass : Gamepad2} disabled={!gamepads.length}>
           {!gamepads.length && "Connect your controller..."}
           {gamepads.length > 0 && "Go to Lab"}
         </NavigationButton>
