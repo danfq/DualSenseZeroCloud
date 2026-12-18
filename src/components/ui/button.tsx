@@ -122,16 +122,8 @@ function Button({
     })
   }
 
-  return (
-    <ButtonPrimitive
-      data-slot="button"
-      data-variant={variant}
-      data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
-      type={type ?? (href ? "button" : undefined)}
-      onClick={href ? handleClick : onClick}
-      onAuxClick={href ? handleAuxClick : onAuxClick}
-      {...props}>
+  const content = (
+    <>
       {leadingRendered != null ? (
         <span
           aria-hidden
@@ -151,6 +143,44 @@ function Button({
           {trailingRendered}
         </span>
       ) : null}
+    </>
+  )
+
+  // plain links render a real anchor, so they work from ssr html without hydration
+  if (href && !autoDownload && !hasHrefHeaders(hrefHeaders)) {
+    const { disabled, render: _render, nativeButton: _nativeButton, focusableWhenDisabled: _focusable, style, ...anchorProps } = props
+
+    return (
+      <a
+        {...(anchorProps as React.AnchorHTMLAttributes<HTMLAnchorElement>)}
+        data-slot="button"
+        data-variant={variant}
+        data-size={size}
+        className={cn(buttonVariants({ variant, size, className }), "aria-disabled:pointer-events-none aria-disabled:opacity-50")}
+        style={typeof style === "function" ? undefined : style}
+        href={disabled ? undefined : href}
+        target={hrefTarget}
+        rel={hrefTarget === "_blank" ? "noopener noreferrer" : undefined}
+        aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : undefined}
+        onClick={onClick as unknown as React.MouseEventHandler<HTMLAnchorElement>}
+        onAuxClick={onAuxClick as unknown as React.MouseEventHandler<HTMLAnchorElement>}>
+        {content}
+      </a>
+    )
+  }
+
+  return (
+    <ButtonPrimitive
+      data-slot="button"
+      data-variant={variant}
+      data-size={size}
+      className={cn(buttonVariants({ variant, size, className }))}
+      type={type ?? (href ? "button" : undefined)}
+      onClick={href ? handleClick : onClick}
+      onAuxClick={href ? handleAuxClick : onAuxClick}
+      {...props}>
+      {content}
     </ButtonPrimitive>
   )
 }
