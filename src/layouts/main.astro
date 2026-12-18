@@ -43,10 +43,10 @@ const { title, description, socialImage } = Astro.props
     {/* page data */}
     <title>{`DSZCloud${title ? ` | ${title}` : ""}`}</title>
   </head>
-  <body class="flex min-h-dvh flex-col overflow-hidden select-none">
+  <body class="flex h-dvh flex-col overflow-hidden select-none">
     <TooltipProvider>
       <Header title={title} />
-      <main class="flex min-h-0 min-w-0 flex-1 flex-col">
+      <main class="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
         <slot />
       </main>
       <Footer />
