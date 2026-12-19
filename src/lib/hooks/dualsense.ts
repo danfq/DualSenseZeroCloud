@@ -37,13 +37,15 @@ export type DualSenseInputState = {
     x: number
     y: number
   }>
+  /** light bar color, null when it can't be controlled */
+  lightbar: string | null
 }
 
 /**
  * maps the dualsense store snapshot to the lab view state
  */
 export function useDualSenseInput(): DualSenseInputState {
-  const { status, input } = useDualSense()
+  const { status, input, lightbar } = useDualSense()
 
   return {
     connected: status.connected,
@@ -78,5 +80,7 @@ export function useDualSenseInput(): DualSenseInputState {
       { active: input.touchpad.left.active, x: input.touchpad.left.x, y: input.touchpad.left.y },
       { active: input.touchpad.right.active, x: input.touchpad.right.x, y: input.touchpad.right.y },
     ],
+    // only hid drives the light bar, the gamepad fallback leaves it untouched
+    lightbar: status.connected && status.source === "hid" ? lightbar : null,
   }
 }

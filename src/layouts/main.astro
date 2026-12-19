@@ -5,6 +5,7 @@ import Header from "@/components/layout/header.astro"
 import Footer from "@/components/layout/footer.astro"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { Toaster } from "@/components/ui/toast"
+import { ClientRouter } from "astro:transitions"
 
 export interface Props {
   title?: string
@@ -34,8 +35,11 @@ const { title, description, socialImage } = Astro.props
     {/* theme & icons */}
     <ThemeScript />
 
+    {/* client navigation */}
+    <ClientRouter />
+
     {/* capabilities, resolved before first paint so client-only state never flashes */}
-    <script is:inline>
+    <script data-astro-rerun>
       document.documentElement.dataset.webhid = "hid" in navigator ? "supported" : "unsupported"
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

@@ -47,6 +47,30 @@
   transition: opacity 80ms ease;
 }
 
+/* light bar, mirrors the color set on the controller */
+.ds5-lightbar {
+  fill: none;
+  opacity: 0;
+  stroke: var(--ds5-lightbar, transparent);
+  stroke-linecap: round;
+  transition:
+    opacity 200ms ease,
+    stroke 200ms ease;
+}
+
+.ds5-lightbar.is-active {
+  opacity: 1;
+}
+
+.ds5-lightbar-glow {
+  opacity: 0.6;
+  stroke-width: 10;
+}
+
+.ds5-lightbar-strip {
+  stroke-width: 5;
+}
+
 .ds5-stick-position,
 .ds5-touch-position {
   fill: var(--ds5-overlay-fill);
