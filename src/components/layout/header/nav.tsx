@@ -5,14 +5,23 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
+  navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu"
-import { Gamepad2, Handshake, Scale, SlidersVertical, TestTubeDiagonal, UserShield, Wrench } from "lucide-react"
+import { Beaker, Gamepad2, Handshake, Scale, SlidersVertical, TestTubeDiagonal, UserShield, Wrench } from "lucide-react"
 import { NerdModeToggle } from "@/components/layout/header/nerd"
 
 export const HeaderNav = () => {
   return (
     <NavigationMenu>
       <NavigationMenuList className="gap-1">
+        {/* lab */}
+        <NavigationMenuItem>
+          <NavigationMenuLink href="/lab" className={navigationMenuTriggerStyle({ className: "gap-2" })}>
+            <Beaker className="size-4" />
+            Lab
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+
         {/* tools */}
         <NavigationMenuItem>
           <NavigationMenuTrigger className="gap-2">

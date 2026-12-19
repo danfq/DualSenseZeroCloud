@@ -1,6 +1,7 @@
 import "@/styles/custom/ds5-live.css"
 import dualSenseControllerSvg from "@/assets/dualsense.svg?raw"
 import { useDualSenseInput } from "@/lib/hooks/dualsense"
+import { useId, type CSSProperties } from "react"
 
 type Props = {
   className?: string
@@ -42,8 +43,14 @@ const touchAxis = (value: number, start: number, size: number) => start + ((clam
 const touchX = (value: number) => touchAxis(value, 190, 255)
 const touchY = (value: number) => touchAxis(value, 105, 120)
 
+/**
+ * light bar strips hugging both sides of the touchpad, in unscaled svg units
+ */
+const LIGHTBAR_PATHS = ["M261,158 C253,164 249,174 249.5,190 L268,284", "M646,158 C654,164 658,175 656,193 L636,293"]
+
 export const Ds5LiveView = ({ className = "" }: Props) => {
   const state = useDualSenseInput()
+  const glowId = `ds5-lightbar-glow-${useId().replace(/:/g, "")}`
   const buttons = state.buttons
   const buttonPaths: ButtonPath[] = [
     {
@@ -151,6 +158,24 @@ export const Ds5LiveView = ({ className = "" }: Props) => {
         {/* inlined so it ships with the ssr html instead of popping in after load */}
         <div className="ds5-controller-base" dangerouslySetInnerHTML={{ __html: dualSenseControllerSvg }} />
         <svg className="ds5-controller-overlay" viewBox="0 0 640 518" aria-hidden="true">
+          <defs>
+            <filter id={glowId} x="-1" y="-1" width="3" height="3">
+              <feGaussianBlur stdDeviation="6" />
+            </filter>
+          </defs>
+          <g
+            className={`ds5-lightbar ${state.lightbar ? "is-active" : ""}`.trim()}
+            style={state.lightbar ? ({ "--ds5-lightbar": state.lightbar } as CSSProperties) : undefined}
+            transform="translate(0,0.65) scale(0.70)">
+            <g className="ds5-lightbar-glow" filter={`url(#${glowId})`}>
+              {LIGHTBAR_PATHS.map((d) => (
+                <path key={d} d={d} />
+              ))}
+            </g>
+            {LIGHTBAR_PATHS.map((d) => (
+              <path key={d} className="ds5-lightbar-strip" d={d} />
+            ))}
+          </g>
           <g transform="translate(0,0.65) scale(0.70)">
             {buttonPaths.map((buttonPath) => (
               <path key={buttonPath.id} className="ds5-button-fill" d={buttonPath.d} opacity={buttonPath.opacity ?? activeOpacity(buttonPath.active)} />
