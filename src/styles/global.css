@@ -4,6 +4,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* browser capabilities, set on <html> before first paint by the layout */
+@custom-variant no-webhid (&:is([data-webhid="unsupported"] *));
+
 @theme inline {
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);

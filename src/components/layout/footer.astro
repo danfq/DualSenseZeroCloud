@@ -36,7 +36,7 @@ const quickLinks: { text: string; href: string }[] = [
     {/* author */}
     <div class="flex flex-row items-center gap-0.5">
       Made with <Heart className="text-accent" fill="var(--accent)" size={14} /> by
-      <Button client:idle variant="link" size="xs" className="px-0" href="https://danfq.dev" hrefTarget="_blank">
+      <Button variant="link" size="xs" className="px-0" href="https://danfq.dev" hrefTarget="_blank">
         DanFQ
       </Button>
     </div>
@@ -45,7 +45,7 @@ const quickLinks: { text: string; href: string }[] = [
   {/* quick links */}
   <div class="flex flex-wrap items-center justify-center gap-1">
     {quickLinks.map((link) => (
-      <Button client:load key={link.href} href={link.href} variant="link" className="text-xs">
+      <Button key={link.href} href={link.href} variant="link" className="text-xs">
         {link.text}
       </Button>
     ))}
