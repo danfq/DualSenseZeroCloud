@@ -48,7 +48,7 @@ DSZCloud is hosted on a virtual private server provided by Hostinger, located in
 
 When you visit, the web server keeps standard access logs, such as your IP address, browser type, the page requested, and the time of the request. These logs are used only to keep the site secure and running, which is our legitimate interest under Article 6(1)(f) of the GDPR. They aren't shared with anyone, and aren't used to identify or track you.
 
-Access logs are deleted automatically after 7 days. The server is also backed up twice a week, and backups are rotated automatically, so recent logs may remain in a backup until it's replaced.
+Access logs are deleted automatically after 7 days. The server is also backed up twice a week, and each week's backups are deleted the following week, so no copy of the logs is kept for more than about two weeks.
 
 ## Your Rights
 
