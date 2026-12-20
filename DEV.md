@@ -30,6 +30,25 @@ bun dev
 | `bun format`    | Format the project with `bun fmt`    |
 | `bun clean`     | Remove `.astro` and `node_modules`   |
 
+## Deployment
+
+DSZCloud builds to a static site, which is served by a small Bun server ([`server.ts`](server.ts)). Everything runs on Bun, from install to build to serving.
+
+### Docker
+
+```sh
+docker compose up -d --build
+```
+
+The image builds the site in one stage and serves it in a second, slimmer stage. The server listens on port `4321`, which can be changed with the `PORT` environment variable. The container includes a healthcheck.
+
+### Coolify
+
+1. Create a new resource from this repository.
+2. Pick the **Docker Compose** build pack. The compose file is `docker-compose.yaml`, at the root.
+3. Set the domain for the `web` service, including the port, e.g. `https://dsz.example.com:4321`. Coolify's proxy routes traffic to that port, and the site stays on standard HTTPS.
+4. Deploy.
+
 ## Project Structure
 
 ```text
