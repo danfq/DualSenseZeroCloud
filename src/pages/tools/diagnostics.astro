@@ -1,0 +1,8 @@
+---
+import ToolLayout from "@/layouts/tool.astro"
+import { Diagnostics } from "@/components/tools/diagnostics"
+---
+
+<ToolLayout title="Diagnostics" heading="Diagnostics" description="Check your controller's details and look for drift, stuck buttons, and worn triggers.">
+  <Diagnostics client:load />
+</ToolLayout>
