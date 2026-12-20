@@ -28,6 +28,7 @@ bun dev
 | `bun run build` | Build the static site to `./dist/`   |
 | `bun preview`   | Preview the production build locally |
 | `bun format`    | Format the project with `bun fmt`    |
+| `bun release`   | Release a new version and deploy it  |
 | `bun clean`     | Remove `.astro` and `node_modules`   |
 
 ## Deployment
@@ -48,6 +49,30 @@ The image builds the site in one stage and serves it in a second, slimmer stage.
 2. Pick the **Docker Compose** build pack. The compose file is `docker-compose.yaml`, at the root.
 3. Set the domain for the `web` service, including the port, e.g. `https://dsz.example.com:4321`. Coolify's proxy routes traffic to that port, and the site stays on standard HTTPS.
 4. Deploy.
+
+## Releases
+
+```sh
+bun release
+```
+
+This starts the [Release workflow](.github/workflows/release.yml) on `main`, through the [GitHub CLI](https://cli.github.com). The workflow:
+
+1. Computes the next version from the [Conventional Commits](https://www.conventionalcommits.org) since the last tag, using [`@danfq/nextver`](https://github.com/danfq/nextver).
+2. Commits the bumped `package.json`, tags it, and pushes both.
+3. Creates a GitHub release with the grouped release notes.
+4. Triggers a deployment on Coolify.
+
+The first release ships the current version (`1.0.0`) as-is, since there's no earlier tag to bump from. A release with no new commits fails instead of publishing an empty version.
+
+### Repository Settings
+
+| Name           | Type     | Value                                                               |
+| :------------- | :------- | :------------------------------------------------------------------ |
+| `DEPLOY_TOKEN` | Secret   | A Coolify API token with deploy permission                          |
+| `DEPLOY_URL`   | Variable | The resource's deploy webhook, from its **Webhooks** tab in Coolify |
+
+Turn off **Auto Deploy** for the resource in Coolify, so only releases are deployed.
 
 ## Project Structure
 
