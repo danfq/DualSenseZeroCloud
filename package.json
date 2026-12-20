@@ -11,6 +11,7 @@
     "build": "astro build",
     "preview": "portless dualsensezerocloud astro preview",
     "astro": "astro",
+    "release": "gh workflow run release.yml --ref main",
     "format": "bun fmt"
   },
   "dependencies": {

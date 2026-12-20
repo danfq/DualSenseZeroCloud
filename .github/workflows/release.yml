@@ -1,0 +1,80 @@
+name: Release
+
+# started with `bun release`
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# one release at a time
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # without a tag, nextver would bump past the current version, so the first release ships it as-is
+      - name: Compute version and notes
+        id: version
+        run: |
+          if git describe --tags --abbrev=0 --match "v*" >/dev/null 2>&1; then
+            bunx nextver
+            echo "first=false" >> "$GITHUB_OUTPUT"
+          else
+            version=$(jq -r .version package.json)
+            {
+              echo "version=$version"
+              echo "tag=v$version"
+              echo "first=true"
+            } >> "$GITHUB_OUTPUT"
+            : > RELEASE_NOTES.md
+          fi
+
+      - name: Commit and tag release
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          FIRST: ${{ steps.version.outputs.first }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          if [ "$FIRST" = "false" ]; then
+            git commit -am "chore(release): $TAG"
+          fi
+
+          git tag -a "$TAG" -m "$TAG"
+          git push origin "HEAD:${{ github.ref_name }}" --follow-tags
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: gh release create "$TAG" --title "$TAG" --notes-file RELEASE_NOTES.md --generate-notes
+
+      - name: Deploy to Coolify
+        env:
+          DEPLOY_URL: ${{ vars.DEPLOY_URL }}
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$DEPLOY_URL" ]; then
+            echo "::error::the DEPLOY_URL repository variable is not set"
+            exit 1
+          fi
+
+          curl --fail-with-body --silent --show-error --request GET "$DEPLOY_URL" --header "Authorization: Bearer $DEPLOY_TOKEN"
