@@ -1,4 +1,4 @@
-import { BUTTONS, ControllerGate, HidNotice, ToolCard, type ButtonKey } from "@/components/tools/shared"
+import { BUTTONS, HidGate, HidNotice, ToolCard, ToolStatus, type ButtonKey } from "@/components/tools/shared"
 import { Button } from "@/components/ui/button"
 import {
   pulseDualSenseRumble,
@@ -42,9 +42,20 @@ const TRIGGER_PRESETS: { label: string; description: string; config: TriggerFeed
  *
  * @param options options to show
  * @param value selected label
+ * @param disabled whether the picker is disabled
  * @param onChange selection callback
  */
-function Segmented({ options, value, onChange }: { options: string[]; value: string; onChange: (value: string) => void }) {
+function Segmented({
+  options,
+  value,
+  disabled = false,
+  onChange,
+}: {
+  options: string[]
+  value: string
+  disabled?: boolean
+  onChange: (value: string) => void
+}) {
   return (
     <div className="inline-flex flex-wrap gap-1 rounded-4xl bg-muted p-1">
       {options.map((option) => (
@@ -52,9 +63,10 @@ function Segmented({ options, value, onChange }: { options: string[]; value: str
           key={option}
           type="button"
           aria-pressed={value === option}
+          disabled={disabled}
           onClick={() => onChange(option)}
           className={cn(
-            "h-7 rounded-4xl px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+            "h-7 rounded-4xl px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
             value === option ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
           )}>
           {option}
@@ -94,18 +106,19 @@ function InputsTest() {
   const [tested, setTested] = useState<Set<ButtonKey>>(() => new Set())
   const [peaks, setPeaks] = useState({ l2: 0, r2: 0 })
 
-  // the gamepad api has no mute button
-  const buttons = status.source === "hid" ? BUTTONS : BUTTONS.filter((button) => button.key !== "mute")
+  // the gamepad api has no mute button, it stays visible but doesn't count
+  const unsupported: ButtonKey[] = status.source === "gamepad" ? ["mute"] : []
+  const buttons = BUTTONS.filter((button) => !unsupported.includes(button.key))
 
   // collect every button pressed and the deepest trigger pulls
   useEffect(() => {
-    const pressed = buttons.filter((button) => input.buttons[button.key]).map((button) => button.key)
+    const pressed = BUTTONS.filter((button) => input.buttons[button.key]).map((button) => button.key)
 
     if (pressed.some((key) => !tested.has(key))) setTested((current) => new Set([...current, ...pressed]))
     if (input.axes.l2 > peaks.l2 || input.axes.r2 > peaks.r2) {
       setPeaks((current) => ({ l2: Math.max(current.l2, input.axes.l2), r2: Math.max(current.r2, input.axes.r2) }))
     }
-  }, [input, buttons, tested, peaks])
+  }, [input, tested, peaks])
 
   /**
    * clears the results
@@ -136,11 +149,13 @@ function InputsTest() {
         </div>
       }>
       <div className="flex flex-wrap gap-1.5">
-        {buttons.map((button) => (
+        {BUTTONS.map((button) => (
           <span
             key={button.key}
+            title={unsupported.includes(button.key) ? "Needs full access" : undefined}
             className={cn(
               "inline-flex h-7 items-center justify-center rounded-full px-3 text-xs font-medium transition-colors duration-75",
+              unsupported.includes(button.key) && "opacity-40",
               input.buttons[button.key]
                 ? "bg-accent text-accent-foreground"
                 : tested.has(button.key)
@@ -166,6 +181,7 @@ function InputsTest() {
  * rumble motor test
  */
 function RumbleTest() {
+  const { status } = useDualSense()
   const [level, setLevel] = useState(RUMBLE_LEVELS[1])
   const [unsupported, setUnsupported] = useState(false)
 
@@ -187,13 +203,13 @@ function RumbleTest() {
         onChange={(label) => setLevel(RUMBLE_LEVELS.find((option) => option.label === label) ?? RUMBLE_LEVELS[1])}
       />
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" onClick={() => pulse(true, false)}>
+        <Button variant="secondary" disabled={!status.connected} onClick={() => pulse(true, false)}>
           Left motor
         </Button>
-        <Button variant="secondary" onClick={() => pulse(false, true)}>
+        <Button variant="secondary" disabled={!status.connected} onClick={() => pulse(false, true)}>
           Right motor
         </Button>
-        <Button variant="secondary" onClick={() => pulse(true, true)}>
+        <Button variant="secondary" disabled={!status.connected} onClick={() => pulse(true, true)}>
           Both
         </Button>
       </div>
@@ -232,58 +248,70 @@ function TriggerEffectTest() {
 
   return (
     <ToolCard title="Adaptive triggers" icon={Zap} description="Pick an effect, then pull L2 and R2 to feel it.">
-      {hid ? (
-        <>
+      <HidGate feature="Adaptive triggers">
+        <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <Segmented options={TRIGGER_PRESETS.map((option) => option.label)} value={preset.label} onChange={apply} />
+            <Segmented options={TRIGGER_PRESETS.map((option) => option.label)} value={preset.label} disabled={!hid} onChange={apply} />
             <p className="text-xs text-muted-foreground">{preset.description}</p>
           </div>
           <div className="flex flex-col gap-2">
             <TriggerBar label="L2" value={input.axes.l2} />
             <TriggerBar label="R2" value={input.axes.r2} />
           </div>
-        </>
-      ) : (
-        <HidNotice feature="Adaptive triggers" />
-      )}
+        </div>
+      </HidGate>
     </ToolCard>
   )
 }
 
 /**
+ * formats a touch axis with a fixed width
+ *
+ * @param value touch axis, -1 to 1
+ */
+const formatTouch = (value: number) => `${value >= 0 ? "+" : "-"}${Math.abs(value).toFixed(2)}`
+
+/**
  * touchpad test, needs hid
  */
 function TouchpadTest() {
-  const { status, input } = useDualSense()
+  const { input } = useDualSense()
   const touches = [input.touchpad.left, input.touchpad.right]
+  const clicked = input.buttons.touchpad
 
   return (
     <ToolCard title="Touchpad" icon={Hand} description="Slide one or two fingers across the touchpad, and press it to click.">
-      {status.source === "hid" ? (
-        <div
-          className={cn(
-            "relative aspect-[2.1] w-full overflow-hidden rounded-2xl border bg-muted transition-colors",
-            input.buttons.touchpad && "border-accent bg-accent/15"
-          )}>
-          {touches.map((touch, index) =>
-            touch.active ? (
-              <span
-                key={index}
-                className="absolute flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-accent text-[10px] font-semibold text-accent-foreground"
-                style={{ left: `${((touch.x + 1) / 2) * 100}%`, top: `${((touch.y + 1) / 2) * 100}%` }}>
-                {index + 1}
-              </span>
-            ) : null
-          )}
-          {!touches.some((touch) => touch.active) ? (
-            <span className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground">
-              {input.buttons.touchpad ? "Click" : "Touch here"}
-            </span>
-          ) : null}
+      <HidGate feature="Touch positions">
+        <div className="flex flex-col gap-3">
+          {/* the real touchpad is 1920 by 1080 */}
+          <div
+            className={cn("relative w-full overflow-hidden rounded-2xl border bg-muted transition-colors", clicked && "border-accent bg-accent/15")}
+            style={{ aspectRatio: "1920 / 1080" }}>
+            {touches.map((touch, index) =>
+              touch.active ? (
+                <span
+                  key={index}
+                  className="absolute flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-accent text-[10px] font-semibold text-accent-foreground"
+                  style={{ left: `${((touch.x + 1) / 2) * 100}%`, top: `${((touch.y + 1) / 2) * 100}%` }}>
+                  {index + 1}
+                </span>
+              ) : null
+            )}
+            {!touches.some((touch) => touch.active) ? (
+              <span className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground">{clicked ? "Click" : "Touch here"}</span>
+            ) : null}
+          </div>
+
+          {/* live readout */}
+          <div className="grid grid-cols-2 gap-3 font-mono text-xs tabular-nums">
+            {touches.map((touch, index) => (
+              <div key={index} className={cn("rounded-2xl bg-muted px-3 py-2", touch.active ? "text-foreground" : "text-muted-foreground")}>
+                <span className="font-sans font-medium">T{index + 1}</span> {touch.active ? `${formatTouch(touch.x)} ${formatTouch(touch.y)}` : "idle"}
+              </div>
+            ))}
+          </div>
         </div>
-      ) : (
-        <HidNotice feature="Touch positions" />
-      )}
+      </HidGate>
     </ToolCard>
   )
 }
@@ -317,16 +345,14 @@ function SpeakerTest() {
 
   return (
     <ToolCard title="Speaker" icon={Volume2} description="Plays a 1 kHz tone through the built-in speaker.">
-      {hid ? (
+      <HidGate feature="The speaker test" className="min-h-20">
         <div className="flex flex-col items-start gap-2">
-          <Button variant={playing ? "default" : "secondary"} leadingIcon={playing ? Square : Volume2} onClick={() => void toggle()}>
+          <Button variant={playing ? "default" : "secondary"} leadingIcon={playing ? Square : Volume2} disabled={!hid} onClick={() => void toggle()}>
             {playing ? "Stop tone" : "Play tone"}
           </Button>
           {error ? <p className="text-xs text-destructive">{error}</p> : null}
         </div>
-      ) : (
-        <HidNotice feature="The speaker test" />
-      )}
+      </HidGate>
     </ToolCard>
   )
 }
@@ -339,7 +365,8 @@ export function Tests() {
   useEffect(() => () => resetDualSenseOutputs(), [])
 
   return (
-    <ControllerGate>
+    <div className="flex flex-col gap-6">
+      <ToolStatus />
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <InputsTest />
         <RumbleTest />
@@ -347,6 +374,6 @@ export function Tests() {
         <TouchpadTest />
         <SpeakerTest />
       </div>
-    </ControllerGate>
+    </div>
   )
 }
