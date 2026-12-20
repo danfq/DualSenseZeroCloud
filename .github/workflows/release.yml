@@ -67,14 +67,8 @@ jobs:
           TAG: ${{ steps.version.outputs.tag }}
         run: gh release create "$TAG" --title "$TAG" --notes-file RELEASE_NOTES.md --generate-notes
 
-      - name: Deploy to Coolify
-        env:
-          DEPLOY_URL: ${{ vars.DEPLOY_URL }}
-          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
-        run: |
-          if [ -z "$DEPLOY_URL" ]; then
-            echo "::error::the DEPLOY_URL repository variable is not set"
-            exit 1
-          fi
-
-          curl --fail-with-body --silent --show-error --request GET "$DEPLOY_URL" --header "Authorization: Bearer $DEPLOY_TOKEN"
+  # a separate job, so a failed deploy can be re-run without releasing again
+  deploy:
+    needs: release
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit

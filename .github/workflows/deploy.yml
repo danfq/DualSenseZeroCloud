@@ -1,0 +1,29 @@
+name: Deploy
+
+# runs after every release, or on its own with `bun run deploy`
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to Coolify
+        env:
+          DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          for name in DEPLOY_URL DEPLOY_TOKEN; do
+            if [ -z "${!name}" ]; then
+              echo "::error::the $name repository secret is not set"
+              exit 1
+            fi
+          done
+
+          curl --fail-with-body --silent --show-error --request GET "$DEPLOY_URL" --header "Authorization: Bearer $DEPLOY_TOKEN"
