@@ -30,6 +30,7 @@
         "tw-animate-css": "^1.5.0",
       },
       "devDependencies": {
+        "@danfq/nextver": "^1.0.0",
         "@tailwindcss/vite": "^4.3.5",
         "@types/bun": "^1.5.0",
         "cnfast": "^0.2.0",
@@ -171,6 +172,8 @@
     "@clack/core": ["@clack/core@1.6.0", "", { "dependencies": { "fast-string-width": "^3.0.2", "fast-wrap-ansi": "^0.2.0", "sisteransi": "^2.0.0" } }, "sha512-4GZynIB2IIe431odxesswvWTCP6orvqd6e2b07b3VFWBQRqUqIHc/EPIZwFoKS692QBp+ooPuXKaJV8g4kXuYA=="],
 
     "@clack/prompts": ["@clack/prompts@1.9.0", "", { "dependencies": { "@clack/core": "1.6.0", "fast-string-width": "^3.0.2", "fast-wrap-ansi": "^0.2.0", "sisteransi": "^2.0.0" } }, "sha512-tEj8X2No2A1c9NDnZECxiiJ8TP3vmFlN9tLlLeSaMqVW4tUmVG2R4qpv/eP4zymWxnymYLkLcIYVV0VcWj3RCQ=="],
+
+    "@danfq/nextver": ["@danfq/nextver@1.0.0", "", { "bin": { "nextver": "dist/cli.js" } }, "sha512-UC2tS2zSmuntKr/DISwY11yqI8c06ZJZ4njO6hKzkg6VVhvbAZ5XDEZNJ6iGFeNtou6qHPEI77ssMbLKYAwYZQ=="],
 
     "@danfq/theme-toggle": ["@danfq/theme-toggle@1.0.2", "", { "peerDependencies": { "react": ">=18", "react-dom": ">=18" } }, "sha512-/IZk8BwIY7LdEBpof/aP5FylXXTwx00Lpja0VchuTTCElaOVMj06XDyGsXl4bwIs3kDtWI/K1psuqX3LtaidMg=="],
 
