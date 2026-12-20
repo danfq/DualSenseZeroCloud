@@ -7,6 +7,10 @@ DualSenseZeroCloud ("DSZCloud", "we", "us") is a browser-based tool for testing,
 
 **In short:** everything runs in your browser. We don't have accounts, we don't use analytics or tracking, and your controller data never leaves your device.
 
+## Who We Are
+
+DSZCloud is operated by DanFQ, based in Portugal, who is responsible (the "data controller") for the limited data described in this policy.
+
 ## Controller Data
 
 To show your controller's state, DSZCloud reads data from it directly in your browser, using one of two browser features:
@@ -40,7 +44,15 @@ These values stay on your device and are never transmitted. You can remove them 
 
 ## Hosting
 
-Like any website, DSZCloud is served by a hosting provider, which may automatically keep standard server logs (such as IP address, browser type, and the pages requested) for security and reliability. DSZCloud doesn't add anything to these logs, and doesn't use them to identify or track you.
+DSZCloud is hosted on a virtual private server provided by Hostinger, located in Paris, France, within the European Union.
+
+When you visit, the web server may keep standard access logs, such as your IP address, browser type, the page requested, and the time of the request. These logs are used only to keep the site secure and running, which is our legitimate interest under Article 6(1)(f) of the GDPR. They aren't shared with anyone, aren't used to identify or track you, and are kept only as long as needed for that purpose.
+
+## Your Rights
+
+Under the GDPR, you have the right to access, correct, or delete personal data about you, and to restrict or object to its processing. Since DSZCloud doesn't collect personal data beyond the server logs above, most of these rights are covered by simply clearing your browser's site data.
+
+You also have the right to lodge a complaint with a data protection authority. In Portugal, that's the [Comissão Nacional de Proteção de Dados (CNPD)](https://www.cnpd.pt).
 
 ## External Links
 
