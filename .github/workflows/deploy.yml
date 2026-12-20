@@ -26,4 +26,4 @@ jobs:
             fi
           done
 
-          curl --fail-with-body --silent --show-error --request GET "$DEPLOY_URL" --header "Authorization: Bearer $DEPLOY_TOKEN"
+          curl --fail-with-body --silent --show-error --request POST "$DEPLOY_URL" --header "Authorization: Bearer $DEPLOY_TOKEN"
