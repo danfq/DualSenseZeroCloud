@@ -46,11 +46,15 @@ These values stay on your device and are never transmitted. You can remove them 
 
 DSZCloud is hosted on a virtual private server provided by Hostinger, located in Paris, France, within the European Union.
 
-When you visit, the web server may keep standard access logs, such as your IP address, browser type, the page requested, and the time of the request. These logs are used only to keep the site secure and running, which is our legitimate interest under Article 6(1)(f) of the GDPR. They aren't shared with anyone, aren't used to identify or track you, and are kept only as long as needed for that purpose.
+When you visit, the web server keeps standard access logs, such as your IP address, browser type, the page requested, and the time of the request. These logs are used only to keep the site secure and running, which is our legitimate interest under Article 6(1)(f) of the GDPR. They aren't shared with anyone, and aren't used to identify or track you.
+
+Access logs are deleted automatically after 7 days. The server is also backed up twice a week, and backups are rotated automatically, so recent logs may remain in a backup until it's replaced.
 
 ## Your Rights
 
-Under the GDPR, you have the right to access, correct, or delete personal data about you, and to restrict or object to its processing. Since DSZCloud doesn't collect personal data beyond the server logs above, most of these rights are covered by simply clearing your browser's site data.
+Under the GDPR, you have the right to access, correct, or delete personal data about you, and to restrict or object to its processing.
+
+In practice, DSZCloud holds nothing that identifies you. Your preferences live in your own browser, where you can clear them at any time, and the access logs above can't be linked to a specific person and are deleted within days. As allowed by Article 11 of the GDPR, we don't collect any extra information just to identify you.
 
 You also have the right to lodge a complaint with a data protection authority. In Portugal, that's the [Comissão Nacional de Proteção de Dados (CNPD)](https://www.cnpd.pt).
 
