@@ -16,6 +16,20 @@ const PORT = Number(process.env.PORT ?? 4321)
 const IMMUTABLE_PREFIX = "/_astro/"
 
 /**
+ * sent with every response
+ *
+ * the page csp lives in a <meta> tag astro generates with script and style hashes,
+ * framing can only be blocked from a header
+ */
+const SECURITY_HEADERS = {
+  "Content-Security-Policy": "frame-ancestors 'none'",
+  "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), hid=(self), gamepad=(self)",
+}
+
+/**
  * resolves a request path to a file inside the build, preferring `index.html` for directories
  *
  * @param pathname url pathname
@@ -60,7 +74,7 @@ const server = Bun.serve({
   port: PORT,
   async fetch(request) {
     if (request.method !== "GET" && request.method !== "HEAD") {
-      return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } })
+      return new Response("Method Not Allowed", { status: 405, headers: { ...SECURITY_HEADERS, Allow: "GET, HEAD" } })
     }
 
     const { pathname } = new URL(request.url)
@@ -70,14 +84,14 @@ const server = Bun.serve({
       const notFound = Bun.file(join(ROOT, "404.html"))
 
       return (await notFound.exists())
-        ? new Response(notFound, { status: 404, headers: { "Cache-Control": "no-cache" } })
-        : new Response("Not Found", { status: 404 })
+        ? new Response(notFound, { status: 404, headers: { ...SECURITY_HEADERS, "Cache-Control": "no-cache" } })
+        : new Response("Not Found", { status: 404, headers: SECURITY_HEADERS })
     }
 
     return new Response(Bun.file(path), {
       headers: {
+        ...SECURITY_HEADERS,
         "Cache-Control": cacheControl(pathname, path),
-        "X-Content-Type-Options": "nosniff",
       },
     })
   },
