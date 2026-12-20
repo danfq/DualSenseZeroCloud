@@ -1,4 +1,5 @@
 ---
+import "@/styles/custom/legal.css"
 import type { MarkdownInstance } from "astro"
 import MainLayout from "@/layouts/main.astro"
 
@@ -22,18 +23,42 @@ export function getStaticPaths() {
   })
 }
 
+/**
+ * formats a `dd-mm-yyyy` frontmatter date, e.g. `20 December 2026`
+ *
+ * @param value frontmatter date
+ *
+ * @returns {string | null} formatted date, or null if invalid
+ */
+function formatDate(value: unknown) {
+  const match = typeof value === "string" ? /^(\d{2})-(\d{2})-(\d{4})$/.exec(value) : null
+  if (!match) return null
+
+  const [, day, month, year] = match.map(Number)
+
+  // utc so the build machine's timezone never shifts the day
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+}
+
 const { document, title } = Astro.props
 const { Content } = document
+const updatedAt = formatDate(document.frontmatter.updated_at)
 ---
 
 <MainLayout title={title}>
-  <div class="flex flex-col items-center p-4">
-    {/* title */}
-    <h1 class="text-xl font-semibold">{title}</h1>
+  <section class="px-4 py-3 sm:px-6">
+    <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-10">
+      {/* heading */}
+      <div class="text-center">
+        <p class="text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">Legal</p>
+        <h1 class="mt-1 text-balance text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">{title}</h1>
+        {updatedAt ? <p class="mt-1 text-sm text-muted-foreground">Last updated {updatedAt}</p> : null}
+      </div>
 
-    {/* content */}
-    <article class="p-10 font-normal">
-      <Content />
-    </article>
-  </div>
+      {/* content */}
+      <article class="legal-prose rounded-3xl border bg-card p-6 shadow-sm sm:p-10">
+        <Content />
+      </article>
+    </div>
+  </section>
 </MainLayout>

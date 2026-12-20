@@ -1,43 +1,42 @@
-# Astro Starter Kit: Minimal
+# DualSenseZeroCloud
 
-```sh
-bun create astro@latest -- --template minimal
-```
+Test, diagnose, and calibrate your DualSense controller in the browser. No installs, no accounts, and nothing leaves your device.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+DSZCloud talks to your controller directly from the page, over USB or Bluetooth, and shows every button, stick, trigger, and sensor responding in real time.
 
-## 🚀 Project Structure
+## Features
 
-Inside of your Astro project, you'll see the following folders and files:
+- **Lab**: a live view of the controller, with every input lighting up as you use it. Nerd Mode adds a panel with raw values, touchpad positions, battery level, and light bar controls.
+- **Diagnostics**: firmware, hardware, serial number, body color, and battery details, plus a resting health check that looks for stick drift, triggers that don't return to zero, and stuck buttons.
+- **Calibration**: a guided two-step calibration that measures each stick's resting center and outer range, then picks a deadzone that hides drift.
+- **Tests**: button and trigger coverage, rumble motors, adaptive trigger effects, the touchpad, and the built-in speaker.
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+> [!NOTE]
+> Calibration is applied in software and saved in your browser. It never writes anything to the controller itself.
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Getting Started
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+1. Connect your DualSense over USB or Bluetooth.
+2. Open DSZCloud and press any button on the controller. Browsers hide controllers until you interact with them.
+3. For full access (touchpad, battery, light bar, and more), use a Chromium-based browser and grant access when asked.
 
-Any static assets, like images, can be placed in the `public/` directory.
+## Browser Support
 
-## 🧞 Commands
+| Mode        | Browsers                            | What works                                                                           |
+| :---------- | :---------------------------------- | :----------------------------------------------------------------------------------- |
+| Gamepad API | All modern browsers                 | Buttons, sticks, triggers, and rumble (where supported)                              |
+| WebHID      | Chromium-based (Chrome, Edge, etc.) | Everything, including touchpad, battery, light bar, device info, triggers, and audio |
 
-All commands are run from the root of the project, from a terminal:
+## Privacy
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `bun install`             | Installs dependencies                            |
-| `bun dev`             | Starts local dev server at `localhost:4321`      |
-| `bun build`           | Build your production site to `./dist/`          |
-| `bun preview`         | Preview your build locally, before deploying     |
-| `bun astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `bun astro -- --help` | Get help using the Astro CLI                     |
+Everything runs locally in your browser. There's no account, no analytics, and controller data is never sent anywhere. A few preferences, such as the theme and stick calibration, are saved in your browser. See the [Privacy Policy](src/docs/legal/privacy.md) for details.
 
-## 👀 Want to learn more?
+## Contributing
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Found a bug or have an idea? [Open an issue](https://github.com/danfq/DualSenseZeroCloud/issues). To run the project locally, see [DEV.md](DEV.md).
+
+## License
+
+Licensed under the [GNU Affero General Public License v3.0](LICENSE).
+
+DualSenseZeroCloud is an independent project and isn't affiliated with or endorsed by Sony Interactive Entertainment. DualSense and PlayStation are trademarks of Sony Interactive Entertainment Inc.
