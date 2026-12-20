@@ -1,0 +1,8 @@
+---
+import ToolLayout from "@/layouts/tool.astro"
+import { Calibration } from "@/components/tools/calibration"
+---
+
+<ToolLayout title="Calibration" heading="Calibration" description="Measure your sticks and correct their center, range, and deadzone.">
+  <Calibration client:load />
+</ToolLayout>
