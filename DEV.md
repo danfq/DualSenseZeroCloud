@@ -22,14 +22,15 @@ bun dev
 
 ## Scripts
 
-| Command         | Description                          |
-| :-------------- | :----------------------------------- |
-| `bun dev`       | Start the dev server                 |
-| `bun run build` | Build the static site to `./dist/`   |
-| `bun preview`   | Preview the production build locally |
-| `bun format`    | Format the project with `bun fmt`    |
-| `bun release`   | Release a new version and deploy it  |
-| `bun clean`     | Remove `.astro` and `node_modules`   |
+| Command          | Description                                 |
+| :--------------- | :------------------------------------------ |
+| `bun dev`        | Start the dev server                        |
+| `bun run build`  | Build the static site to `./dist/`          |
+| `bun preview`    | Preview the production build locally        |
+| `bun format`     | Format the project with `bun fmt`           |
+| `bun release`    | Release a new version and deploy it         |
+| `bun run deploy` | Deploy the current `main` without releasing |
+| `bun clean`      | Remove `.astro` and `node_modules`          |
 
 ## Deployment
 
@@ -61,16 +62,18 @@ This starts the [Release workflow](.github/workflows/release.yml) on `main`, thr
 1. Computes the next version from the [Conventional Commits](https://www.conventionalcommits.org) since the last tag, using [`@danfq/nextver`](https://github.com/danfq/nextver).
 2. Commits the bumped `package.json`, tags it, and pushes both.
 3. Creates a GitHub release with the grouped release notes.
-4. Triggers a deployment on Coolify.
+4. Triggers a deployment on Coolify, through the [Deploy workflow](.github/workflows/deploy.yml).
 
 The first release ships the current version (`1.0.0`) as-is, since there's no earlier tag to bump from. A release with no new commits fails instead of publishing an empty version.
 
+Deployment runs as its own job, so if it fails, **Re-run failed jobs** on the workflow run retries only the deployment. To deploy without releasing, run `bun run deploy`.
+
 ### Repository Settings
 
-| Name           | Type     | Value                                                               |
-| :------------- | :------- | :------------------------------------------------------------------ |
-| `DEPLOY_TOKEN` | Secret   | A Coolify API token with deploy permission                          |
-| `DEPLOY_URL`   | Variable | The resource's deploy webhook, from its **Webhooks** tab in Coolify |
+| Name           | Type   | Value                                                               |
+| :------------- | :----- | :------------------------------------------------------------------ |
+| `DEPLOY_TOKEN` | Secret | A Coolify API token with deploy permission                          |
+| `DEPLOY_URL`   | Secret | The resource's deploy webhook, from its **Webhooks** tab in Coolify |
 
 Turn off **Auto Deploy** for the resource in Coolify, so only releases are deployed.
 
