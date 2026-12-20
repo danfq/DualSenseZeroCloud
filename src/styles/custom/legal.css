@@ -1,0 +1,109 @@
+/* long form markdown for the legal pages, built on the site tokens */
+.legal-prose {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.75;
+  user-select: text;
+}
+
+.legal-prose > * + * {
+  margin-top: 1rem;
+}
+
+.legal-prose > :first-child {
+  margin-top: 0;
+}
+
+/* headings */
+.legal-prose h2 {
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+  margin-top: 2.5rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.legal-prose h2 + * {
+  margin-top: 0.5rem;
+}
+
+/* inline */
+.legal-prose strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.legal-prose a {
+  color: var(--foreground);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 150ms ease;
+}
+
+.legal-prose a:hover {
+  color: var(--accent);
+}
+
+.legal-prose code {
+  background-color: var(--muted);
+  border-radius: calc(var(--radius) * 0.6);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 0.125rem 0.375rem;
+}
+
+/* lists */
+.legal-prose ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+
+.legal-prose li + li {
+  margin-top: 0.5rem;
+}
+
+.legal-prose li::marker {
+  color: var(--accent);
+}
+
+/* tables, styled like the site cards */
+.legal-prose table {
+  border: 1px solid var(--border);
+  border-collapse: separate;
+  border-radius: calc(var(--radius) * 1.8);
+  border-spacing: 0;
+  font-size: 0.8125rem;
+  overflow: hidden;
+  width: 100%;
+}
+
+.legal-prose th,
+.legal-prose td {
+  padding: 0.625rem 0.875rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.legal-prose th {
+  background-color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.legal-prose tbody tr:not(:last-child) td {
+  border-bottom: 1px solid var(--border);
+}
+
+.legal-prose td:first-child {
+  white-space: nowrap;
+}
