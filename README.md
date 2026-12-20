@@ -14,74 +14,26 @@ DSZCloud talks to your controller directly from the page, over USB or Bluetooth,
 > [!NOTE]
 > Calibration is applied in software and saved in your browser. It never writes anything to the controller itself.
 
+## Getting Started
+
+1. Connect your DualSense over USB or Bluetooth.
+2. Open DSZCloud and press any button on the controller. Browsers hide controllers until you interact with them.
+3. For full access (touchpad, battery, light bar, and more), use a Chromium-based browser and grant access when asked.
+
 ## Browser Support
 
-DSZCloud works in two modes:
-
-| Mode        | Browsers                         | What works                                                                           |
-| :---------- | :------------------------------- | :----------------------------------------------------------------------------------- |
-| Gamepad API | All modern browsers              | Buttons, sticks, triggers, and rumble (where supported)                              |
-| WebHID      | Chromium-based (Chrome, Edge...) | Everything, including touchpad, battery, light bar, device info, triggers, and audio |
-
-Browsers hide controllers until you interact with them, so press any button once to connect. For full access, use a Chromium-based browser and grant access when asked.
+| Mode        | Browsers                            | What works                                                                           |
+| :---------- | :---------------------------------- | :----------------------------------------------------------------------------------- |
+| Gamepad API | All modern browsers                 | Buttons, sticks, triggers, and rumble (where supported)                              |
+| WebHID      | Chromium-based (Chrome, Edge, etc.) | Everything, including touchpad, battery, light bar, device info, triggers, and audio |
 
 ## Privacy
 
-Everything runs locally in your browser. There's no backend, no account, and no analytics on controller data. Preferences such as the light bar color, Nerd Mode, and stick calibration are stored in your browser's `localStorage`.
+Everything runs locally in your browser. There's no account, no analytics, and controller data is never sent anywhere. A few preferences, such as the theme and stick calibration, are saved in your browser. See the [Privacy Policy](src/docs/legal/privacy.md) for details.
 
-## Getting Started
+## Contributing
 
-### Requirements
-
-- [Bun](https://bun.sh)
-- Node.js 22.23.4 or newer
-- [portless](https://portless.sh), installed globally, for `bun dev`
-
-### Setup
-
-```sh
-git clone https://github.com/danfq/DualSenseZeroCloud.git
-cd DualSenseZeroCloud
-bun install
-bun dev
-```
-
-`bun dev` runs the dev server through portless, which serves it at `http://dualsensezerocloud.localhost`. To skip portless and use a plain port, run `bun astro dev`.
-
-### Scripts
-
-| Command         | Description                          |
-| :-------------- | :----------------------------------- |
-| `bun dev`       | Start the dev server                 |
-| `bun run build` | Build the static site to `./dist/`   |
-| `bun preview`   | Preview the production build locally |
-| `bun format`    | Format the project with `bun fmt`    |
-| `bun clean`     | Remove `.astro` and `node_modules`   |
-
-## Project Structure
-
-```text
-src/
-├── components/
-│   ├── lab/        # live controller view and Nerd Mode card
-│   ├── layout/     # header, footer, and calls to action
-│   ├── tools/      # diagnostics, calibration, and tests
-│   └── ui/         # shared UI primitives
-├── docs/legal/     # terms and privacy policy
-├── layouts/        # page layouts
-├── lib/
-│   ├── calibration.ts    # stick calibration math
-│   └── store/            # controller and preference stores
-├── pages/          # routes
-└── styles/         # global styles
-```
-
-## Built With
-
-- [Astro](https://astro.build) and [React](https://react.dev)
-- [Tailwind CSS](https://tailwindcss.com) and [Base UI](https://base-ui.com)
-- [dualsense-ts](https://github.com/nsfm/dualsense-ts) for WebHID communication
-- [Motion](https://motion.dev) and [Lucide](https://lucide.dev)
+Found a bug or have an idea? [Open an issue](https://github.com/danfq/DualSenseZeroCloud/issues). To run the project locally, see [DEV.md](DEV.md).
 
 ## License
 
