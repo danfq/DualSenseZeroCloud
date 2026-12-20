@@ -1,4 +1,5 @@
-import { ChargeStatus, Dualsense, WebHIDProvider } from "dualsense-ts"
+import { applyStickCalibration, readStoredCalibration, writeStoredCalibration, type Calibration } from "@/lib/calibration"
+import { ChargeStatus, Dualsense, formatFirmwareVersion, WebHIDProvider, type TriggerFeedbackConfig } from "dualsense-ts"
 import { useSyncExternalStore } from "react"
 
 /**
@@ -82,9 +83,34 @@ export type ControllerState = {
   }
 }
 
+/**
+ * device details read over hid, null fields are unknown or still loading
+ */
+export type DualSenseDevice = {
+  ready: boolean
+  firmware: string | null
+  buildDate: string | null
+  hardware: string | null
+  serial: string | null
+  color: string | null
+  board: string | null
+  headphone: boolean
+  microphone: boolean
+}
+
+/**
+ * side of the controller, for per-side outputs
+ */
+export type DualSenseSide = "left" | "right"
+
 type Snapshot = {
   status: DualSenseStatus
+  /** input with the stick calibration applied */
   input: ControllerState
+  /** input as reported by the controller */
+  raw: ControllerState
+  device: DualSenseDevice | null
+  calibration: Calibration | null
   lightbar: string
 }
 
@@ -102,6 +128,13 @@ const LIGHTBAR_STORAGE_KEY = "lightbar-color"
  * dualsense-ts default light bar color
  */
 const DEFAULT_LIGHTBAR = "#0000ff"
+
+/**
+ * stick change deadzone, low enough to report every raw step
+ *
+ * dualsense-ts ignores changes under 0.05 by default, which hides drift near the center
+ */
+const STICK_DEADZONE = 0.001
 
 /**
  * creates an empty controller state
@@ -165,6 +198,9 @@ const SERVER_SNAPSHOT: Snapshot = {
     lastError: null,
   },
   input: EMPTY_INPUT,
+  raw: EMPTY_INPUT,
+  device: null,
+  calibration: null,
   lightbar: DEFAULT_LIGHTBAR,
 }
 
@@ -181,6 +217,8 @@ let controller: Dualsense | null = null
 let hidFrame: number | null = null
 let gamepadFrame: number | null = null
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+let rumbleTimer: ReturnType<typeof setTimeout> | null = null
+let toneActive = false
 let lastKey = ""
 
 /**
@@ -203,14 +241,68 @@ function setSnapshot(next: Snapshot) {
 }
 
 /**
+ * applies the stick calibration to raw input
+ *
+ * @param raw raw input
+ * @param calibration stick calibration
+ *
+ * @returns {ControllerState} calibrated input
+ */
+function calibrateInput(raw: ControllerState, calibration: Calibration | null): ControllerState {
+  if (!calibration) return raw
+
+  const left = applyStickCalibration({ x: raw.axes.leftX, y: raw.axes.leftY }, calibration.left)
+  const right = applyStickCalibration({ x: raw.axes.rightX, y: raw.axes.rightY }, calibration.right)
+
+  return {
+    ...raw,
+    axes: {
+      ...raw.axes,
+      leftX: left.x,
+      leftY: left.y,
+      rightX: right.x,
+      rightY: right.y,
+    },
+  }
+}
+
+/**
+ * reads device details from the live dualsense controller
+ *
+ * @param ds dualsense instance
+ *
+ * @returns {DualSenseDevice} device details
+ */
+function readDeviceInfo(ds: Dualsense): DualSenseDevice {
+  const firmware = ds.firmwareInfo
+  const factory = ds.factoryInfo
+
+  // dualsense-ts fills unknown values with placeholders
+  const known = (value: string) => (value && value.toLowerCase() !== "unknown" ? value : null)
+
+  return {
+    ready: ds.hid.ready,
+    firmware: firmware.mainFirmwareVersionRaw ? formatFirmwareVersion(firmware.mainFirmwareVersion) : null,
+    buildDate: known(firmware.buildDate) ? `${firmware.buildDate} ${firmware.buildTime}` : null,
+    hardware: firmware.hardwareInfo ? `0x${firmware.hardwareInfo.toString(16).padStart(4, "0")}` : null,
+    serial: known(factory.serialNumber),
+    color: known(factory.colorName),
+    board: known(factory.boardRevision),
+    headphone: ds.headphone.state,
+    microphone: ds.microphone.state,
+  }
+}
+
+/**
  * publishes a connected snapshot, skipping frames where nothing changed
  *
  * @param source input source
- * @param input normalized input
+ * @param raw raw input
  */
-function publishConnected(source: DualSenseSource, input: ControllerState) {
+function publishConnected(source: DualSenseSource, raw: ControllerState) {
   const wireless = source === "hid" && controller ? controller.wireless : null
-  const key = `${source}|${wireless}|${JSON.stringify(input)}`
+  const device = source === "hid" && controller ? readDeviceInfo(controller) : null
+  const key = `${source}|${wireless}|${JSON.stringify(raw)}|${JSON.stringify(device)}`
   if (key === lastKey) return
   lastKey = key
 
@@ -225,7 +317,9 @@ function publishConnected(source: DualSenseSource, input: ControllerState) {
       wireless,
       lastError: null,
     },
-    input,
+    input: calibrateInput(raw, snapshot.calibration),
+    raw,
+    device,
   })
 }
 
@@ -247,6 +341,8 @@ function publishDisconnected() {
       wireless: null,
     },
     input: EMPTY_INPUT,
+    raw: EMPTY_INPUT,
+    device: null,
   })
 }
 
@@ -271,6 +367,8 @@ function setErrorStatus(error: unknown) {
       lastError: message,
     },
     input: EMPTY_INPUT,
+    raw: EMPTY_INPUT,
+    device: null,
   })
 }
 
@@ -606,6 +704,135 @@ export function setDualSenseLightbar(hex: string) {
 }
 
 /**
+ * saves or removes the stick calibration, applying it right away
+ *
+ * @param calibration calibration, null to remove it
+ */
+export function setDualSenseCalibration(calibration: Calibration | null) {
+  writeStoredCalibration(calibration)
+
+  setSnapshot({
+    ...snapshot,
+    calibration,
+    input: snapshot.status.connected ? calibrateInput(snapshot.raw, calibration) : snapshot.input,
+  })
+}
+
+/**
+ * gets the controller while it is connected over hid
+ *
+ * @returns {Dualsense | null} controller
+ */
+function activeController() {
+  return controller?.connection.active ? controller : null
+}
+
+/**
+ * clears the pending rumble stop
+ */
+function clearRumbleTimer() {
+  if (rumbleTimer === null) return
+  clearTimeout(rumbleTimer)
+  rumbleTimer = null
+}
+
+/**
+ * plays a short rumble, over hid or the gamepad api
+ *
+ * the left motor is the strong, low frequency one, the right motor is the weak, high frequency one
+ *
+ * @param left left motor intensity, 0 to 1
+ * @param right right motor intensity, 0 to 1
+ * @param duration duration in ms
+ *
+ * @returns {boolean} whether the rumble could be played
+ */
+export function pulseDualSenseRumble(left: number, right: number, duration = 800) {
+  const ds = activeController()
+
+  if (ds) {
+    clearRumbleTimer()
+    ds.left.rumble(left)
+    ds.right.rumble(right)
+
+    rumbleTimer = setTimeout(() => {
+      rumbleTimer = null
+      ds.rumble(0)
+    }, duration)
+
+    return true
+  }
+
+  const actuator = snapshot.status.source === "gamepad" ? findGamepad()?.vibrationActuator : null
+  if (!actuator) return false
+
+  void actuator.playEffect("dual-rumble", { startDelay: 0, duration, strongMagnitude: left, weakMagnitude: right }).catch(() => {})
+
+  return true
+}
+
+/**
+ * stops any rumble in progress
+ */
+export function stopDualSenseRumble() {
+  clearRumbleTimer()
+  controller?.rumble(0)
+
+  void findGamepad()
+    ?.vibrationActuator?.reset()
+    .catch(() => {})
+}
+
+/**
+ * sets an adaptive trigger effect, needs hid
+ *
+ * @param side trigger side
+ * @param config trigger effect
+ *
+ * @returns {boolean} whether the effect was sent
+ */
+export function setDualSenseTriggerEffect(side: DualSenseSide, config: TriggerFeedbackConfig) {
+  const ds = activeController()
+  if (!ds) return false
+
+  ds[side].trigger.feedback.set(config)
+
+  return true
+}
+
+/**
+ * plays or stops the built-in speaker test tone, needs hid
+ *
+ * @param enabled whether the tone should play
+ *
+ * @returns {Promise<boolean>} whether the command was sent
+ */
+export async function setDualSenseTestTone(enabled: boolean) {
+  const ds = activeController()
+  if (!ds) return false
+
+  if (enabled) await ds.startTestTone("speaker", "1khz")
+  else await ds.stopTestTone()
+
+  toneActive = enabled
+
+  return true
+}
+
+/**
+ * resets every output a tool may have changed: rumble, trigger effects and the test tone
+ */
+export function resetDualSenseOutputs() {
+  stopDualSenseRumble()
+  controller?.resetTriggerFeedback()
+
+  if (toneActive) {
+    toneActive = false
+    void controller?.stopTestTone().catch(() => {})
+  }
+}
+
+/**
  * initializes the dualsense store
  */
 export async function initDualSenseStore() {
@@ -616,8 +843,9 @@ export async function initDualSenseStore() {
 
   const hidSupported = "hid" in navigator
   const lightbar = readStoredLightbar()
+  const calibration = readStoredCalibration()
 
-  setSnapshot({ ...snapshot, status: { ...snapshot.status, hidSupported }, lightbar })
+  setSnapshot({ ...snapshot, status: { ...snapshot.status, hidSupported }, lightbar, calibration })
 
   // permissionless fallback, detected after any button press like the landing page
   window.addEventListener("gamepadconnected", sync)
@@ -629,12 +857,21 @@ export async function initDualSenseStore() {
   }
 
   try {
-    controller = new Dualsense()
+    // low stick deadzone so drift and calibration see the real resting values
+    controller = new Dualsense({
+      left: { analog: { deadzone: STICK_DEADZONE } },
+      right: { analog: { deadzone: STICK_DEADZONE } },
+    })
     controller.lightbar.set(hexToRgb(lightbar)!)
 
     // update snapshot on connection or input changes
     controller.connection.on("change", scheduleSync)
     controller.on("change", scheduleSync)
+
+    // device details load a moment after connecting, refresh once they land
+    controller.connection.on("change", ({ active }) => {
+      if (active) controller?.hid.onReady(scheduleSync)
+    })
 
     // reattach a controller the user already granted access to
     const [device] = await WebHIDProvider.enumerate()
@@ -665,6 +902,7 @@ export async function initDualSenseStore() {
  * closes and disposes of the dualsense store
  */
 export function destroyDualSenseStore() {
+  resetDualSenseOutputs()
   clearReconnectTimer()
   stopGamepadLoop()
 

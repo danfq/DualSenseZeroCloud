@@ -1,0 +1,8 @@
+---
+import ToolLayout from "@/layouts/tool.astro"
+import { Tests } from "@/components/tools/tests"
+---
+
+<ToolLayout title="Tests" heading="Tests" description="Try every button, trigger, motor, and speaker on your controller.">
+  <Tests client:load />
+</ToolLayout>
