@@ -1,0 +1,26 @@
+---
+import MainLayout from "@/layouts/main.astro"
+
+export interface Props {
+  title: string
+  heading: string
+  description: string
+}
+
+const { title, heading, description } = Astro.props
+---
+
+<MainLayout title={title} description={description}>
+  <section class="px-4 py-3 sm:px-6">
+    <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 pb-10">
+      {/* heading */}
+      <div class="text-center">
+        <p class="text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">Tools</p>
+        <h1 class="mt-1 text-balance text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">{heading}</h1>
+        <p class="mt-1 text-sm text-muted-foreground">{description}</p>
+      </div>
+
+      <slot />
+    </div>
+  </section>
+</MainLayout>
