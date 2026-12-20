@@ -121,29 +121,49 @@ export function ResultBadge({ result }: { result: CheckResult }) {
 }
 
 /**
- * shows its children once a controller is connected, a waiting card otherwise
+ * connection badge shown above every tool
+ *
+ * ssr renders the `detecting` phase with the badge reserved but hidden, so nothing shifts once the phase settles
  */
-export function ControllerGate({ children }: { children: ReactNode }) {
+export function ToolStatus() {
   const { status } = useDualSense()
+  const detecting = status.phase === "detecting"
 
-  // nothing until the store settles, matching the ssr render
-  if (status.phase === "detecting") return <div className="h-48" />
+  return (
+    <div
+      aria-hidden={detecting}
+      className={cn("flex h-5 shrink-0 items-center justify-center transition-opacity duration-300", detecting ? "opacity-0" : "opacity-100")}>
+      <Badge variant={status.connected ? "default" : "secondary"}>
+        {status.connected ? <Gamepad2 data-icon="inline-start" /> : <Hourglass data-icon="inline-start" />}
+        {status.connected ? "Controller connected" : "Waiting for controller, press any button"}
+      </Badge>
+    </div>
+  )
+}
 
-  if (!status.connected) {
-    return (
-      <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed p-10 text-center">
-        <Badge variant="secondary">
-          <Hourglass data-icon="inline-start" />
-          Waiting for controller
-        </Badge>
-        <p className="max-w-sm text-xs text-muted-foreground">
-          Press any button on your controller to connect. Your controller is only detected <span className="font-semibold">after</span> an initial interaction.
-        </p>
+/**
+ * covers content that needs webhid with a notice while only the gamepad api is available
+ *
+ * the content always renders underneath, so the card keeps its size in every state
+ *
+ * @param feature what needs full access
+ */
+export function HidGate({ feature, className, children }: { feature: string; className?: string; children: ReactNode }) {
+  const { status } = useDualSense()
+  const locked = status.source === "gamepad"
+
+  return (
+    <div className={cn("relative", className)}>
+      <div aria-hidden={locked} inert={locked} className={cn("transition-opacity duration-300", locked && "opacity-15")}>
+        {children}
       </div>
-    )
-  }
-
-  return <>{children}</>
+      {locked ? (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <HidNotice feature={feature} />
+        </div>
+      ) : null}
+    </div>
+  )
 }
 
 /**
@@ -169,7 +189,7 @@ export function HidNotice({ feature }: { feature: string }) {
   }
 
   return (
-    <div className="flex flex-col items-start gap-2 rounded-2xl bg-muted p-4 text-xs text-muted-foreground">
+    <div className="flex flex-col items-center gap-2 text-center text-xs text-muted-foreground">
       <p className="flex items-center gap-1.5">
         <Cable className="size-3.5 shrink-0" />
         {status.hidSupported ? `${feature} needs full access to your controller.` : `${feature} needs WebHID, available in Chromium-based browsers.`}

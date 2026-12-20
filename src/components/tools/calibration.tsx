@@ -1,4 +1,5 @@
-import { ControllerGate, StatRow, StickPlot, ToolCard, useFrameLoop } from "@/components/tools/shared"
+import { StatRow, StickPlot, ToolCard, ToolStatus, useFrameLoop } from "@/components/tools/shared"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   applyStickCalibration,
@@ -11,6 +12,7 @@ import {
 } from "@/lib/calibration"
 import { getDualSenseSnapshot, setDualSenseCalibration, useDualSense, type ControllerState } from "@/lib/store/dualsense"
 import { Check, Play, RotateCcw, SlidersVertical, Trash2, X } from "lucide-react"
+import { cn } from "@/lib/utils"
 import { useRef, useState } from "react"
 
 /**
@@ -106,18 +108,23 @@ const coverageOf = (radii: number[]) => radii.filter((radius) => radius >= COVER
 const signed = (value: number) => `${value >= 0 ? "+" : "-"}${Math.abs(value).toFixed(3)}`
 
 /**
- * calibration values for one stick
+ * placeholder for values that are not known yet
+ */
+const EMPTY = "—"
+
+/**
+ * calibration values for one stick, rows always render so the card keeps its size
  *
- * @param stick stick calibration
+ * @param stick stick calibration, null when not calibrated
  * @param circularity circularity error, when measured
  */
-function StickStats({ stick, circularity }: { stick: StickCalibration; circularity?: number | null }) {
+function StickStats({ stick, circularity }: { stick: StickCalibration | null; circularity?: number | null }) {
   return (
     <div className="flex flex-col divide-y">
-      <StatRow label="Center" value={<span className="font-mono">{`${signed(stick.center.x)} ${signed(stick.center.y)}`}</span>} />
-      <StatRow label="Range X" value={<span className="font-mono">{`${signed(stick.range.minX)} to ${signed(stick.range.maxX)}`}</span>} />
-      <StatRow label="Range Y" value={<span className="font-mono">{`${signed(stick.range.minY)} to ${signed(stick.range.maxY)}`}</span>} />
-      <StatRow label="Deadzone" value={`${Math.round(stick.deadzone * 100)}%`} />
+      <StatRow label="Center" value={<span className="font-mono">{stick ? `${signed(stick.center.x)} ${signed(stick.center.y)}` : EMPTY}</span>} />
+      <StatRow label="Range X" value={<span className="font-mono">{stick ? `${signed(stick.range.minX)} to ${signed(stick.range.maxX)}` : EMPTY}</span>} />
+      <StatRow label="Range Y" value={<span className="font-mono">{stick ? `${signed(stick.range.minY)} to ${signed(stick.range.maxY)}` : EMPTY}</span>} />
+      <StatRow label="Deadzone" value={stick ? `${Math.round(stick.deadzone * 100)}%` : EMPTY} />
       {circularity !== undefined ? (
         <StatRow label="Circularity error" value={circularity === null ? "Not measured" : `${(circularity * 100).toFixed(1)}%`} />
       ) : null}
@@ -129,7 +136,7 @@ function StickStats({ stick, circularity }: { stick: StickCalibration; circulari
  * guided stick calibration
  */
 function CalibrationWizard() {
-  const { raw, input, calibration } = useDualSense()
+  const { status, raw, input, calibration } = useDualSense()
   const [step, setStep] = useState<Step>("idle")
   const [progress, setProgress] = useState(0)
   const [error, setError] = useState<string | null>(null)
@@ -372,10 +379,14 @@ function CalibrationWizard() {
     <ToolCard
       title="Stick calibration"
       icon={SlidersVertical}
-      description={
-        calibration
-          ? `Calibration active since ${new Date(calibration.createdAt).toLocaleString()}. The grey dot is the raw stick, the colored dot is the calibrated one.`
-          : "Measures the resting center and outer range of both sticks, then picks a deadzone that hides drift."
+      description="Measures the resting center and outer range of both sticks, then picks a deadzone that hides drift. The grey dot is the raw stick, the colored dot is the calibrated one."
+      aside={
+        <Badge
+          variant={calibration ? "default" : "secondary"}
+          className={cn("transition-opacity duration-300", status.phase === "detecting" ? "opacity-0" : "opacity-100")}
+          title={calibration ? `Saved ${new Date(calibration.createdAt).toLocaleString()}` : undefined}>
+          {calibration ? "Calibrated" : "Not calibrated"}
+        </Badge>
       }>
       <div className="grid gap-6 sm:grid-cols-2">
         {STICKS.map(({ key, label }) => (
@@ -386,7 +397,7 @@ function CalibrationWizard() {
               ghost={calibration ? readStick(raw, key) : undefined}
               deadzone={calibration?.[key].deadzone}
             />
-            {calibration ? <StickStats stick={calibration[key]} /> : null}
+            <StickStats stick={calibration?.[key] ?? null} />
           </div>
         ))}
       </div>
@@ -398,12 +409,10 @@ function CalibrationWizard() {
       </p>
 
       <div className="flex flex-wrap justify-end gap-2">
-        {calibration ? (
-          <Button variant="destructive" leadingIcon={Trash2} onClick={() => setDualSenseCalibration(null)}>
-            Remove calibration
-          </Button>
-        ) : null}
-        <Button leadingIcon={calibration ? RotateCcw : Play} onClick={start}>
+        <Button variant="destructive" leadingIcon={Trash2} disabled={!calibration} onClick={() => setDualSenseCalibration(null)}>
+          Remove calibration
+        </Button>
+        <Button leadingIcon={calibration ? RotateCcw : Play} disabled={!status.connected} onClick={start}>
           {calibration ? "Recalibrate" : "Start calibration"}
         </Button>
       </div>
@@ -416,8 +425,9 @@ function CalibrationWizard() {
  */
 export function Calibration() {
   return (
-    <ControllerGate>
+    <div className="flex flex-col gap-6">
+      <ToolStatus />
       <CalibrationWizard />
-    </ControllerGate>
+    </div>
   )
 }

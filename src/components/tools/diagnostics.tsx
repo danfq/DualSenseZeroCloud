@@ -1,4 +1,4 @@
-import { BUTTONS, ControllerGate, HidNotice, ResultBadge, StatRow, ToolCard, useFrameLoop, type CheckResult } from "@/components/tools/shared"
+import { BUTTONS, HidGate, ResultBadge, StatRow, ToolCard, ToolStatus, useFrameLoop, type CheckResult } from "@/components/tools/shared"
 import { Button } from "@/components/ui/button"
 import { getDualSenseSnapshot, useDualSense, type ControllerState } from "@/lib/store/dualsense"
 import { Activity, Cpu, Play, RotateCcw } from "lucide-react"
@@ -123,7 +123,14 @@ function analyze(samples: ControllerState[], hid: boolean): Check[] {
 }
 
 /**
+ * placeholder for values that are not known yet
+ */
+const EMPTY = "—"
+
+/**
  * device details card
+ *
+ * every row always renders, so the card keeps its size while the controller connects
  */
 function DeviceCard() {
   const { status, input, device } = useDualSense()
@@ -134,30 +141,28 @@ function DeviceCard() {
    *
    * @param value device value
    */
-  const show = (value: string | null | undefined) => value ?? (device?.ready ? "Unavailable" : "Reading…")
+  const show = (value: string | null | undefined) => (!hid ? EMPTY : (value ?? (device?.ready ? "Unavailable" : "Reading…")))
+
+  const connection = !status.connected ? EMPTY : hid ? (status.wireless ? "Bluetooth" : "USB") : "Gamepad API (limited)"
+  const battery = !hid ? EMPTY : input.battery.level > 0 ? `${Math.round(input.battery.level * 100)}%${input.battery.charging ? ", charging" : ""}` : "Reading…"
 
   return (
     <ToolCard title="Device" icon={Cpu} description="What your controller reports about itself.">
       <div className="flex flex-col divide-y">
-        <StatRow label="Connection" value={hid ? (status.wireless ? "Bluetooth" : "USB") : "Gamepad API (limited)"} />
-        {hid ? (
-          <>
-            <StatRow
-              label="Battery"
-              value={input.battery.level > 0 ? `${Math.round(input.battery.level * 100)}%${input.battery.charging ? ", charging" : ""}` : "Reading…"}
-            />
+        <StatRow label="Connection" value={connection} />
+        <HidGate feature="Battery and device details">
+          <div className="flex flex-col divide-y">
+            <StatRow label="Battery" value={battery} />
             <StatRow label="Firmware" value={show(device?.firmware)} />
             <StatRow label="Firmware build" value={show(device?.buildDate)} />
             <StatRow label="Hardware" value={<span className="font-mono">{show(device?.hardware)}</span>} />
             <StatRow label="Board revision" value={show(device?.board)} />
             <StatRow label="Body color" value={show(device?.color)} />
             <StatRow label="Serial number" value={<span className="font-mono">{show(device?.serial)}</span>} />
-            <StatRow label="Headphones" value={device?.headphone ? "Connected" : "Not connected"} />
-          </>
-        ) : null}
+            <StatRow label="Headphones" value={!hid ? EMPTY : device?.headphone ? "Connected" : "Not connected"} />
+          </div>
+        </HidGate>
       </div>
-
-      {!hid ? <HidNotice feature="Battery and device details" /> : null}
     </ToolCard>
   )
 }
@@ -166,6 +171,7 @@ function DeviceCard() {
  * resting health check card
  */
 function HealthCard() {
+  const { status } = useDualSense()
   const [running, setRunning] = useState(false)
   const [progress, setProgress] = useState(0)
   const [checks, setChecks] = useState<Check[] | null>(null)
@@ -217,7 +223,7 @@ function HealthCard() {
       icon={Activity}
       description="Put the controller down and don't touch it. The check reads the sticks, triggers and buttons at rest for a few seconds."
       aside={
-        <Button size="sm" leadingIcon={checks ? RotateCcw : Play} disabled={running} onClick={start}>
+        <Button size="sm" leadingIcon={checks ? RotateCcw : Play} disabled={running || !status.connected} onClick={start}>
           {checks ? "Run again" : "Run check"}
         </Button>
       }>
@@ -260,11 +266,12 @@ function HealthCard() {
  */
 export function Diagnostics() {
   return (
-    <ControllerGate>
+    <div className="flex flex-col gap-6">
+      <ToolStatus />
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <DeviceCard />
         <HealthCard />
       </div>
-    </ControllerGate>
+    </div>
   )
 }
