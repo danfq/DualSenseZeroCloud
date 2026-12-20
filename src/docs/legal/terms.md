@@ -45,6 +45,10 @@ DSZCloud links to third-party websites, such as GitHub. We don't control them an
 
 How DSZCloud handles data is described in the [Privacy Policy](/legal/privacy).
 
+## Governing Law
+
+These terms are governed by the laws of Portugal, and any dispute will be handled by the competent Portuguese courts. If you're a consumer living in the European Union, this doesn't take away the protection of the mandatory laws of your country of residence.
+
 ## Changes to These Terms
 
 We may update these terms from time to time. The updated version will be published on this page with a new date. Continuing to use DSZCloud after a change means you accept the updated terms.
