@@ -1,0 +1,30 @@
+/* thumb stretch while toggling, kept out of the component so the csp never sees an inline style */
+@keyframes thumb-stretch {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+
+  25% {
+    transform: scaleX(1.2);
+  }
+}
+
+@keyframes thumb-stretch-off {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+
+  25% {
+    transform: scaleX(1.2);
+  }
+}
+
+[data-slot="switch-thumb"][data-checked] {
+  animation: thumb-stretch 180ms ease-in-out;
+}
+
+[data-slot="switch-thumb"]:not([data-checked]) {
+  animation: thumb-stretch-off 180ms ease-in-out;
+}

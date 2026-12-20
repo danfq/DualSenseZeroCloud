@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/custom/switch.css";
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import { cn } from "@/lib/utils";
 
@@ -19,34 +20,6 @@ function Switch({
       )}
       {...props}
     >
-      <style>{`
-    @keyframes thumb-stretch {
-      0%, 100% {
-        transform: scaleX(1);
-      }
-
-      25% {
-        transform: scaleX(1.2);
-      }
-    }
-          @keyframes thumb-stretch-off {
-      0%, 100% {
-        transform: scaleX(1);
-      }
-
-      25% {
-        transform: scaleX(1.2);
-      }
-    }
-
-    [data-slot="switch-thumb"][data-checked] {
-      animation: thumb-stretch 180ms ease-in-out;
-    }
-       [data-slot="switch-thumb"]:not([data-checked]) {
-    animation: thumb-stretch-off 180ms ease-in-out;
-  }
-  `}</style>
-
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
         className="pointer-events-none relative block rounded-full bg-background ring-0
